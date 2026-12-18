@@ -1,8 +1,12 @@
 package com.lira.lanchonete.config;
 
 import com.lira.lanchonete.domain.Category;
+import com.lira.lanchonete.domain.Order;
+import com.lira.lanchonete.domain.OrderStatus;
+import com.lira.lanchonete.domain.PaymentMethod;
 import com.lira.lanchonete.domain.Product;
 import com.lira.lanchonete.repository.CategoryRepository;
+import com.lira.lanchonete.repository.OrderRepository;
 import com.lira.lanchonete.repository.ProductRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -18,19 +22,28 @@ public class DataSeeder implements CommandLineRunner {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final OrderRepository orderRepository;
 
-    public DataSeeder(CategoryRepository categoryRepository, ProductRepository productRepository) {
+    public DataSeeder(CategoryRepository categoryRepository,
+                      ProductRepository productRepository,
+                      OrderRepository orderRepository) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
-        if (categoryRepository.count() > 0) {
-            return;
+        if (categoryRepository.count() == 0) {
+            seedCatalog();
         }
+        if (orderRepository.count() == 0) {
+            seedSampleOrders();
+        }
+    }
 
+    private void seedCatalog() {
         Category salgados = categoryRepository.save(
                 new Category("Salgados Clássicos", "Assados e fritos na hora com receita da casa", 1)
         );
@@ -95,5 +108,29 @@ public class DataSeeder implements CommandLineRunner {
                         bebidas
                 )
         ));
+    }
+
+    private void seedSampleOrders() {
+        List<Product> products = productRepository.findAll();
+        if (products.size() < 4) {
+            return;
+        }
+
+        Order completed = new Order("Mariana Costa", "Mesa 04", PaymentMethod.PIX);
+        completed.addItem(products.get(2), 1, "Ponto bem passado");
+        completed.addItem(products.get(5), 1, "Com gelo e limão");
+        completed.setStatus(OrderStatus.COMPLETED);
+
+        Order preparing = new Order("Carlos Eduardo", "Balcão", PaymentMethod.CREDIT_CARD);
+        preparing.addItem(products.get(0), 2, null);
+        preparing.addItem(products.get(1), 1, null);
+        preparing.setStatus(OrderStatus.PREPARING);
+
+        Order received = new Order("Beatriz Rocha", "Mesa 02", PaymentMethod.DEBIT_CARD);
+        received.addItem(products.get(4), 1, "Aquecer levemente");
+        received.addItem(products.get(6), 1, "Sem açúcar");
+        received.setStatus(OrderStatus.RECEIVED);
+
+        orderRepository.saveAll(List.of(completed, preparing, received));
     }
 }
