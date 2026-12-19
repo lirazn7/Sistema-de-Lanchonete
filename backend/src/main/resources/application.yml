@@ -30,7 +30,7 @@ spring:
     activate:
       on-profile: dev
   datasource:
-    url: jdbc:h2:file:./data/lanchonete-db;AUTO_SERVER=TRUE
+    url: jdbc:h2:file:./data/lanchonete-db
     driver-class-name: org.h2.Driver
     username: sa
     password:

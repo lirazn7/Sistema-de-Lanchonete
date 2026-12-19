@@ -56,8 +56,12 @@ public class SecurityConfig {
                         ))
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Documentação Swagger e Console H2 (dev)
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**").permitAll()
+                        // Documentação Swagger, Console H2 (dev) e Frontend Angular servido na 8080
+                        .requestMatchers(
+                                "/", "/index.html", "/favicon.ico", "/*.js", "/*.css", "/assets/**",
+                                "/login", "/kitchen", "/admin",
+                                "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**"
+                        ).permitAll()
 
                         // Autenticação pública
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
