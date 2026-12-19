@@ -34,7 +34,7 @@ const checkoutSchema = z.object({
   customerName: z
     .string()
     .trim()
-    .min(2, 'Informe seu nome (mínimo 2 letras)')
+    .min(2, 'Digite seu nome para chamarmos sua senha')
     .max(80, 'Nome muito longo'),
   tableOrCounter: z.string().trim().max(40, 'Máximo de 40 caracteres').optional(),
   paymentMethod: z.enum(['PIX', 'CREDIT_CARD', 'DEBIT_CARD', 'CASH']),
@@ -47,40 +47,33 @@ const checkoutSchema = z.object({
   template: `
     @if (cart.isOpen()) {
       <div class="fixed inset-0 z-50 flex justify-end">
-        <!-- Backdrop escurecido -->
         <div
-          class="fixed inset-0 bg-stone-950/50 backdrop-blur-xs transition-opacity"
+          class="fixed inset-0 bg-espresso/45 backdrop-blur-xs"
           (click)="cart.closeDrawer()"
         ></div>
 
-        <!-- Painel lateral com foco aprisionado via Angular CDK (Acessibilidade) -->
         <aside
           #drawerPanel
           cdkTrapFocus
           [cdkTrapFocusAutoCapture]="true"
           role="dialog"
           aria-modal="true"
-          aria-label="Carrinho e finalização de pedido"
-          class="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+          aria-label="Sua sacola de pedido"
+          class="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-porcelain shadow-2xl"
         >
-          <header class="flex items-center justify-between border-b border-stone-200 px-6 py-4">
-            <div class="flex items-center gap-2.5">
-              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-                <lucide-icon [img]="icons.ShoppingBag" class="h-5 w-5"></lucide-icon>
-              </div>
-              <div>
-                <h2 class="text-base font-bold text-stone-900">Seu Pedido</h2>
-                <p class="text-xs text-stone-500">
-                  {{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item selecionado' : 'itens selecionados' }}
-                </p>
-              </div>
+          <header class="flex items-center justify-between border-b border-line px-6 py-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-espresso">Sua sacola</h2>
+              <p class="text-xs text-espresso-muted">
+                {{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item selecionado' : 'itens selecionados' }}
+              </p>
             </div>
 
             <button
               type="button"
               (click)="cart.closeDrawer()"
-              aria-label="Fechar carrinho"
-              class="rounded-xl p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+              aria-label="Fechar sacola"
+              class="rounded-lg p-2 text-espresso-muted transition-colors hover:bg-counter hover:text-espresso"
             >
               <lucide-icon [img]="icons.X" class="h-5 w-5"></lucide-icon>
             </button>
@@ -88,57 +81,56 @@ const checkoutSchema = z.object({
 
           @if (cart.items().length === 0) {
             <div class="flex flex-1 flex-col items-center justify-center px-8 text-center">
-              <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 text-stone-400">
-                <lucide-icon [img]="icons.ShoppingBag" class="h-8 w-8"></lucide-icon>
+              <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-counter text-espresso-soft">
+                <lucide-icon [img]="icons.ShoppingBag" class="h-7 w-7"></lucide-icon>
               </div>
-              <h3 class="mt-4 text-base font-bold text-stone-900">Seu carrinho está vazio</h3>
-              <p class="mt-1 text-sm text-stone-500">
-                Escolha seus salgados, lanches ou bebidas favoritas no cardápio para montar seu pedido.
+              <h3 class="mt-4 font-display text-lg font-bold text-espresso">A sacola está vazia</h3>
+              <p class="mt-1 text-sm text-espresso-muted">
+                Escolha seus salgados, lanches ou bebidas no cardápio para montar seu pedido.
               </p>
               <button
                 type="button"
                 (click)="cart.closeDrawer()"
-                class="mt-6 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+                class="mt-6 rounded-xl bg-lira-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-lira-red-dark"
               >
-                Explorar Cardápio
+                Voltar ao cardápio
               </button>
             </div>
           } @else {
-            <!-- Lista de itens + Formulário de Checkout -->
-            <div class="flex-1 overflow-y-auto px-6 py-4">
-              <div class="space-y-3">
+            <div class="flex-1 overflow-y-auto px-6 py-5">
+              <div class="divide-y divide-line">
                 @for (entry of cart.items(); track entry.product.id) {
-                  <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5">
+                  <div class="py-4 first:pt-0">
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0 flex-1">
-                        <h4 class="truncate text-sm font-bold text-stone-900">
+                        <h4 class="truncate text-sm font-bold text-espresso">
                           {{ entry.product.name }}
                         </h4>
-                        <p class="font-mono text-xs font-semibold text-brand-700">
+                        <p class="tabular-nums mt-0.5 text-sm font-semibold text-lira-red">
                           {{ entry.product.price * entry.quantity | currency:'BRL':'symbol':'1.2-2' }}
-                          <span class="font-sans font-normal text-stone-400">
-                            ({{ entry.product.price | currency:'BRL':'symbol':'1.2-2' }} un.)
+                          <span class="text-xs font-normal text-espresso-soft">
+                            ({{ entry.product.price | currency:'BRL':'symbol':'1.2-2' }} cada)
                           </span>
                         </p>
                       </div>
 
-                      <div class="flex items-center gap-1.5">
+                      <div class="flex items-center gap-1">
                         <button
                           type="button"
                           (click)="cart.decrementItem(entry.product.id)"
                           aria-label="Diminuir quantidade"
-                          class="flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-100"
+                          class="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40"
                         >
                           <lucide-icon [img]="icons.Minus" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
-                        <span class="w-6 text-center font-mono text-sm font-bold text-stone-900">
+                        <span class="tabular-nums w-6 text-center text-sm font-bold text-espresso">
                           {{ entry.quantity }}
                         </span>
                         <button
                           type="button"
                           (click)="cart.incrementItem(entry.product.id)"
                           aria-label="Aumentar quantidade"
-                          class="flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-100"
+                          class="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40"
                         >
                           <lucide-icon [img]="icons.Plus" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
@@ -146,7 +138,7 @@ const checkoutSchema = z.object({
                           type="button"
                           (click)="cart.removeItem(entry.product.id)"
                           aria-label="Remover item"
-                          class="ml-1 flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 hover:bg-red-50 hover:text-red-600"
+                          class="ml-1 flex h-7 w-7 items-center justify-center rounded-md text-espresso-soft hover:bg-lira-red-soft hover:text-lira-red"
                         >
                           <lucide-icon [img]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
@@ -154,55 +146,62 @@ const checkoutSchema = z.object({
                     </div>
 
                     <input
+                      [id]="'cart-note-' + entry.product.id"
+                      [name]="'cartNote_' + entry.product.id"
                       type="text"
+                      aria-label="Observação para a chapa"
                       [value]="entry.notes"
                       (input)="onNotesInput(entry.product.id, $event)"
-                      placeholder="Observação p/ cozinha (ex: sem cebola, bem passado)"
-                      class="mt-2.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-brand-500"
+                      placeholder="Observação para a chapa (ex: sem picles, aquecer)"
+                      class="mt-2.5 w-full rounded-lg border border-line bg-counter px-3 py-1.5 text-xs text-espresso placeholder:text-espresso-soft focus:border-espresso focus:bg-porcelain"
                     />
                   </div>
                 }
               </div>
 
-              <!-- Formulário Tipado + Validação Zod -->
-              <form [formGroup]="form" (ngSubmit)="submitOrder()" id="checkout-form" class="mt-6 space-y-4 border-t border-stone-200 pt-5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">
-                  Dados para Retirada & Pagamento
+              <form [formGroup]="form" (ngSubmit)="submitOrder()" id="checkout-form" class="mt-4 space-y-4 border-t border-line pt-5">
+                <h3 class="font-display text-sm font-bold text-espresso">
+                  Retirada e pagamento
                 </h3>
 
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-stone-700">Seu Nome *</label>
+                  <label for="checkout-customer-name" class="mb-1 block text-xs font-medium text-espresso-muted">Seu nome</label>
                   <input
+                    id="checkout-customer-name"
+                    name="customerName"
                     type="text"
+                    autocomplete="name"
                     formControlName="customerName"
                     placeholder="Ex: Igor Lira"
-                    class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+                    class="w-full rounded-lg border border-line bg-porcelain px-3.5 py-2.5 text-sm text-espresso focus:border-espresso"
                   />
                   @if (fieldErrors().customerName) {
-                    <p class="mt-1 text-xs font-medium text-red-600">{{ fieldErrors().customerName }}</p>
+                    <p class="mt-1 text-xs font-medium text-lira-red">{{ fieldErrors().customerName }}</p>
                   }
                 </div>
 
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-stone-700">Mesa ou Retirada</label>
+                  <label for="checkout-table" class="mb-1 block text-xs font-medium text-espresso-muted">Onde entregar</label>
                   <input
+                    id="checkout-table"
+                    name="tableOrCounter"
                     type="text"
                     formControlName="tableOrCounter"
-                    placeholder="Ex: Mesa 04 ou Balcão"
-                    class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+                    placeholder="Balcão ou número da mesa"
+                    class="w-full rounded-lg border border-line bg-porcelain px-3.5 py-2.5 text-sm text-espresso focus:border-espresso"
                   />
                 </div>
 
                 <div>
-                  <label class="mb-1.5 block text-xs font-semibold text-stone-700">Forma de Pagamento</label>
+                  <label class="mb-1.5 block text-xs font-medium text-espresso-muted">Forma de pagamento</label>
                   <div class="grid grid-cols-2 gap-2">
                     @for (option of paymentOptions; track option.value) {
                       <button
                         type="button"
                         (click)="form.controls.paymentMethod.setValue(option.value)"
                         [class]="form.controls.paymentMethod.value === option.value
-                          ? 'flex items-center gap-2 rounded-xl border-2 border-brand-600 bg-brand-50 px-3 py-2.5 text-xs font-bold text-brand-800'
-                          : 'flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-medium text-stone-700 hover:border-stone-300'"
+                          ? 'flex items-center gap-2 rounded-lg border-2 border-lira-red bg-lira-red-soft px-3 py-2.5 text-xs font-bold text-lira-red'
+                          : 'flex items-center gap-2 rounded-lg border border-line bg-porcelain px-3 py-2.5 text-xs font-medium text-espresso hover:border-espresso/40'"
                       >
                         <lucide-icon [img]="option.icon" class="h-4 w-4"></lucide-icon>
                         {{ option.label }}
@@ -213,11 +212,10 @@ const checkoutSchema = z.object({
               </form>
             </div>
 
-            <!-- Rodapé fixo com Total + Botão Enviar Pedido -->
-            <footer class="border-t border-stone-200 bg-stone-50 px-6 py-4">
-              <div class="mb-3 flex items-center justify-between">
-                <span class="text-sm font-medium text-stone-600">Total estimado</span>
-                <span class="font-mono text-xl font-extrabold text-stone-900">
+            <footer class="border-t border-line bg-counter px-6 py-4">
+              <div class="mb-3 flex items-baseline justify-between">
+                <span class="text-sm text-espresso-muted">Total do pedido</span>
+                <span class="tabular-nums font-display text-2xl font-extrabold text-espresso">
                   {{ cart.totalAmount() | currency:'BRL':'symbol':'1.2-2' }}
                 </span>
               </div>
@@ -226,9 +224,9 @@ const checkoutSchema = z.object({
                 type="submit"
                 form="checkout-form"
                 [disabled]="createOrderMutation.isPending()"
-                class="w-full rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
+                class="w-full rounded-xl bg-lira-red py-3 text-sm font-bold text-white transition-colors hover:bg-lira-red-dark disabled:opacity-60"
               >
-                {{ createOrderMutation.isPending() ? 'Enviando para a cozinha...' : 'Confirmar e Enviar Pedido' }}
+                {{ createOrderMutation.isPending() ? 'Enviando pedido...' : 'Enviar pedido' }}
               </button>
             </footer>
           }
@@ -283,24 +281,23 @@ export class CartDrawerComponent {
       this.queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders(false) });
       this.queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
 
-      toast.success(`Pedido ${createdOrder.code} enviado para a cozinha!`, {
-        description: 'Acompanhe o preparo em tempo real no topo do cardápio.',
+      toast.success(`Pedido ${createdOrder.code} enviado.`, {
+        description: 'Acompanhe o preparo no topo do cardápio.',
       });
     },
     onError: (err) => {
-      toast.error(extractApiErrorMessage(err, 'Não foi possível enviar o pedido.'));
+      toast.error(extractApiErrorMessage(err, 'Não foi possível enviar o pedido. Tente novamente.'));
     },
   }));
 
   constructor() {
-    // Animação fluida de entrada usando a biblioteca Motion quando o drawer abre
     effect(() => {
       const panelEl = this.drawerPanel()?.nativeElement;
       if (this.cart.isOpen() && panelEl) {
         animate(
           panelEl,
-          { x: [420, 0], opacity: [0.4, 1] },
-          { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
+          { x: [420, 0], opacity: [0.6, 1] },
+          { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
         );
       }
     });

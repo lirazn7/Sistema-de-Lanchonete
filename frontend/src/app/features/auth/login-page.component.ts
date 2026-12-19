@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Lock, Mail, ShieldCheck, ChefHat } from 'lucide-angular';
+import { ChefHat, Lock, LucideAngularModule, Mail, ShieldCheck } from 'lucide-angular';
 import { toast } from 'ngx-sonner';
 import { z } from 'zod';
 import { AuthStore } from '../../core/auth/auth.store';
@@ -10,7 +10,7 @@ import { lanchoneteApi } from '../../state/api.services';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Digite um e-mail válido'),
-  password: z.string().min(4, 'A senha deve ter pelo menos 4 caracteres'),
+  password: z.string().min(4, 'Digite uma senha com pelo menos 4 caracteres'),
 });
 
 @Component({
@@ -18,80 +18,89 @@ const loginSchema = z.object({
   standalone: true,
   imports: [ReactiveFormsModule, LucideAngularModule],
   template: `
-    <section class="mx-auto max-w-md px-4 py-12">
-      <div class="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-            <lucide-icon [img]="icons.ShieldCheck" class="h-6 w-6"></lucide-icon>
-          </div>
-          <div>
-            <h1 class="text-xl font-bold text-stone-900">Acesso da Equipe</h1>
-            <p class="text-sm text-stone-500">Autenticação JWT integrada ao Spring Security</p>
-          </div>
+    <section class="mx-auto max-w-md px-4 py-14">
+      <div class="rounded-2xl border border-line bg-porcelain p-8">
+        <div class="mb-6">
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-espresso">
+            Entrar na área da equipe
+          </h1>
+          <p class="mt-1 text-sm text-espresso-muted">
+            Use seu acesso da cozinha ou da gerência para continuar.
+          </p>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-stone-700">E-mail corporativo</label>
+            <label for="login-email" class="mb-1.5 block text-xs font-medium text-espresso-muted">E-mail</label>
             <div class="relative">
-              <lucide-icon [img]="icons.Mail" class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-stone-400"></lucide-icon>
+              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-espresso-soft">
+                <lucide-icon [img]="icons.Mail" class="h-4 w-4"></lucide-icon>
+              </span>
               <input
+                id="login-email"
+                name="email"
                 type="email"
+                autocomplete="email"
                 formControlName="email"
-                placeholder="admin@lanchonetelira.com"
-                class="w-full rounded-xl border border-stone-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+                placeholder="nome@lanchonetelira.com"
+                class="w-full rounded-lg border border-line bg-porcelain py-2.5 pl-10 pr-3 text-sm text-espresso focus:border-espresso"
               />
             </div>
             @if (fieldErrors().email) {
-              <p class="mt-1 text-xs font-medium text-red-600">{{ fieldErrors().email }}</p>
+              <p class="mt-1 text-xs font-medium text-lira-red">{{ fieldErrors().email }}</p>
             }
           </div>
 
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-stone-700">Senha</label>
+            <label for="login-password" class="mb-1.5 block text-xs font-medium text-espresso-muted">Senha</label>
             <div class="relative">
-              <lucide-icon [img]="icons.Lock" class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-stone-400"></lucide-icon>
+              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-espresso-soft">
+                <lucide-icon [img]="icons.Lock" class="h-4 w-4"></lucide-icon>
+              </span>
               <input
+                id="login-password"
+                name="password"
                 type="password"
+                autocomplete="current-password"
                 formControlName="password"
-                placeholder="••••••••"
-                class="w-full rounded-xl border border-stone-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+                placeholder="Sua senha"
+                class="w-full rounded-lg border border-line bg-porcelain py-2.5 pl-10 pr-3 text-sm text-espresso focus:border-espresso"
               />
             </div>
             @if (fieldErrors().password) {
-              <p class="mt-1 text-xs font-medium text-red-600">{{ fieldErrors().password }}</p>
+              <p class="mt-1 text-xs font-medium text-lira-red">{{ fieldErrors().password }}</p>
             }
           </div>
 
           <button
             type="submit"
             [disabled]="loading()"
-            class="w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
+            class="w-full rounded-xl bg-lira-red py-2.5 text-sm font-bold text-white transition-colors hover:bg-lira-red-dark disabled:opacity-60"
           >
-            {{ loading() ? 'Autenticando...' : 'Entrar no Painel' }}
+            {{ loading() ? 'Entrando...' : 'Entrar' }}
           </button>
         </form>
 
-        <div class="mt-6 border-t border-stone-100 pt-5">
-          <p class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-stone-400">
-            Contas de demonstração (1 clique)
+        <div class="mt-6 border-t border-line pt-5">
+          <p class="mb-2.5 text-xs font-medium text-espresso-muted">
+            Acessos rápidos de demonstração
           </p>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               (click)="fillDemo('admin@lanchonetelira.com', 'admin123')"
-              class="flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-brand-500 hover:bg-brand-50"
+              class="flex items-center justify-center gap-1.5 rounded-lg border border-line bg-counter px-3 py-2 text-xs font-semibold text-espresso transition-colors hover:border-espresso/40"
             >
-              <lucide-icon [img]="icons.ShieldCheck" class="h-3.5 w-3.5 text-brand-600"></lucide-icon>
-              Gerente (ADMIN)
+              <lucide-icon [img]="icons.ShieldCheck" class="h-3.5 w-3.5 text-lira-red"></lucide-icon>
+              Gerência
             </button>
             <button
               type="button"
               (click)="fillDemo('cozinha@lanchonetelira.com', 'cozinha123')"
-              class="flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-brand-500 hover:bg-brand-50"
+              class="flex items-center justify-center gap-1.5 rounded-lg border border-line bg-counter px-3 py-2 text-xs font-semibold text-espresso transition-colors hover:border-espresso/40"
             >
-              <lucide-icon [img]="icons.ChefHat" class="h-3.5 w-3.5 text-brand-600"></lucide-icon>
-              Cozinha (KDS)
+              <lucide-icon [img]="icons.ChefHat" class="h-3.5 w-3.5 text-lira-mustard"></lucide-icon>
+              Cozinha
             </button>
           </div>
         </div>
@@ -135,10 +144,10 @@ export class LoginPageComponent {
     try {
       const response = await lanchoneteApi.login(parsed.data);
       this.authStore.setSession(response);
-      toast.success(`Bem-vindo, ${response.user.name}!`);
+      toast.success(`Olá, ${response.user.name}.`);
       await this.router.navigate([response.user.role === 'ADMIN' ? '/hub' : '/kitchen']);
     } catch (err) {
-      toast.error(extractApiErrorMessage(err, 'Falha ao autenticar.'));
+      toast.error(extractApiErrorMessage(err, 'Não foi possível entrar. Confira seu e-mail e senha.'));
     } finally {
       this.loading.set(false);
     }

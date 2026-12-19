@@ -4,8 +4,42 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-counter: #FAF8F5;
+  --surface-porcelain: #FFFFFF;
+  --ink-espresso: #241715;
+  --ink-muted: #6B5B55;
+  --accent-red: #C82829;
+  --accent-mustard: #D99B00;
+  --accent-mint: #1E6B4B;
+  --line-counter: #E6DFD7;
+}
+
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-counter);
+    color: var(--ink-espresso);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  }
+
+  /* Foco visível e acessível para navegação por teclado */
+  :focus-visible {
+    outline: 2px solid var(--accent-red);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

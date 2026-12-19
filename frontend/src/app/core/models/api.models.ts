@@ -120,15 +120,15 @@ export interface ApiErrorResponse {
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   RECEIVED: 'Recebido',
-  PREPARING: 'Em Preparo',
-  READY: 'Pronto p/ Retirada',
-  COMPLETED: 'Concluído',
+  PREPARING: 'Na chapa',
+  READY: 'Pronto no balcão',
+  COMPLETED: 'Entregue',
   CANCELED: 'Cancelado',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  PIX: 'Pix Instantâneo',
-  CREDIT_CARD: 'Cartão de Crédito',
-  DEBIT_CARD: 'Cartão de Débito',
-  CASH: 'Dinheiro no Caixa',
+  PIX: 'Pix',
+  CREDIT_CARD: 'Cartão de crédito',
+  DEBIT_CARD: 'Cartão de débito',
+  CASH: 'Dinheiro',
 };

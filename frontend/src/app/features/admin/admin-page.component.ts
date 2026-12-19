@@ -4,20 +4,13 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { injectMutation, injectQuery, injectQueryClient } from '@tanstack/angular-query-experimental';
 import { ChartConfiguration, ChartData } from 'chart.js';
 import {
-  BarChart3,
-  DollarSign,
   Edit3,
-  FolderPlus,
-  LayoutDashboard,
   LucideAngularModule,
   Package,
   PauseCircle,
   PlayCircle,
   Plus,
-  Receipt,
-  ShoppingBag,
   Trash2,
-  TrendingUp,
 } from 'lucide-angular';
 import { BaseChartDirective } from 'ng2-charts';
 import { toast } from 'ngx-sonner';
@@ -36,16 +29,16 @@ import { QUERY_KEYS, lanchoneteApi } from '../../state/api.services';
 const productSchema = z.object({
   name: z.string().trim().min(2, 'Informe o nome do produto').max(100),
   description: z.string().trim().max(400).optional(),
-  price: z.coerce.number().positive('O preço deve ser maior que zero'),
+  price: z.coerce.number().positive('Informe um preço maior que zero'),
   imageUrl: z.string().trim().max(500).optional(),
   categoryId: z.coerce.number().int().positive('Selecione uma categoria'),
   available: z.boolean(),
 });
 
 const categorySchema = z.object({
-  name: z.string().trim().min(2, 'Nome da categoria obrigatório').max(60),
+  name: z.string().trim().min(2, 'Informe o nome da categoria').max(60),
   description: z.string().trim().max(200).optional(),
-  displayOrder: z.coerce.number().int().min(0, 'Ordem não pode ser negativa'),
+  displayOrder: z.coerce.number().int().min(0, 'A ordem não pode ser negativa'),
 });
 
 @Component({
@@ -53,103 +46,83 @@ const categorySchema = z.object({
   standalone: true,
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, LucideAngularModule, BaseChartDirective],
   template: `
-    <div class="mx-auto max-w-6xl px-4 py-8">
-      <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
-            <lucide-icon [img]="icons.LayoutDashboard" class="h-6 w-6"></lucide-icon>
-          </div>
-          <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-stone-900">
-              Painel Gerencial & Equipe
-            </h1>
-            <p class="text-xs text-stone-500">
-              Indicadores financeiros em tempo real (Chart.js) e gestão completa do cardápio
-            </p>
-          </div>
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+        <div>
+          <h1 class="font-display text-3xl font-extrabold tracking-tight text-espresso">
+            Gestão da lanchonete
+          </h1>
+          <p class="mt-1 text-sm text-espresso-muted">
+            Resumo de vendas, histórico de pedidos e cadastro do cardápio
+          </p>
         </div>
 
-        <!-- Seletor de Abas -->
-        <div class="inline-flex rounded-2xl border border-stone-200 bg-white p-1 shadow-xs">
+        <div class="flex gap-1 rounded-xl border border-line bg-porcelain p-1">
           <button
             type="button"
             (click)="activeTab.set('dashboard')"
             [class]="activeTab() === 'dashboard'
-              ? 'inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-xs'
-              : 'inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100'"
+              ? 'rounded-lg bg-espresso px-4 py-2 text-xs font-semibold text-white'
+              : 'rounded-lg px-4 py-2 text-xs font-medium text-espresso-muted hover:text-espresso'"
           >
-            <lucide-icon [img]="icons.BarChart3" class="h-4 w-4"></lucide-icon>
-            Dashboard & Vendas
+            Resumo e vendas
           </button>
           <button
             type="button"
             (click)="activeTab.set('catalog')"
             [class]="activeTab() === 'catalog'
-              ? 'inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-xs'
-              : 'inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100'"
+              ? 'rounded-lg bg-espresso px-4 py-2 text-xs font-semibold text-white'
+              : 'rounded-lg px-4 py-2 text-xs font-medium text-espresso-muted hover:text-espresso'"
           >
-            <lucide-icon [img]="icons.Package" class="h-4 w-4"></lucide-icon>
-            Produtos & Categorias
+            Cardápio e categorias
           </button>
         </div>
       </header>
 
-      <!-- ========================================================= -->
-      <!-- ABA 1: DASHBOARD EXECUTIVO + GRÁFICOS CHART.JS            -->
-      <!-- ========================================================= -->
+      <!-- ABA 1: RESUMO DE VENDAS -->
       @if (activeTab() === 'dashboard') {
         @if (dashboardQuery.data(); as stats) {
-          <!-- 4 KPI Cards -->
           <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-              <div class="flex items-center justify-between text-xs font-semibold text-stone-500">
-                <span>Faturamento Total</span>
-                <lucide-icon [img]="icons.DollarSign" class="h-4 w-4 text-emerald-600"></lucide-icon>
-              </div>
-              <p class="mt-2 font-mono text-2xl font-extrabold text-stone-900">
+            <div class="rounded-xl border border-line bg-porcelain p-5">
+              <p class="text-xs font-medium text-espresso-muted">Faturamento líquido</p>
+              <p class="tabular-nums mt-2 font-display text-2xl font-extrabold text-espresso">
                 {{ stats.totalRevenue | currency:'BRL':'symbol':'1.2-2' }}
               </p>
-              <span class="mt-1 block text-[11px] text-emerald-700">Pedidos válidos (sem cancelados)</span>
+              <p class="mt-1 text-xs text-lira-mint">Exclui pedidos cancelados</p>
             </div>
 
-            <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-              <div class="flex items-center justify-between text-xs font-semibold text-stone-500">
-                <span>Ticket Médio</span>
-                <lucide-icon [img]="icons.TrendingUp" class="h-4 w-4 text-brand-600"></lucide-icon>
-              </div>
-              <p class="mt-2 font-mono text-2xl font-extrabold text-stone-900">
+            <div class="rounded-xl border border-line bg-porcelain p-5">
+              <p class="text-xs font-medium text-espresso-muted">Ticket médio</p>
+              <p class="tabular-nums mt-2 font-display text-2xl font-extrabold text-espresso">
                 {{ stats.averageTicket | currency:'BRL':'symbol':'1.2-2' }}
               </p>
-              <span class="mt-1 block text-[11px] text-stone-400">Valor médio por pedido</span>
+              <p class="mt-1 text-xs text-espresso-soft">Média por pedido válido</p>
             </div>
 
-            <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-              <div class="flex items-center justify-between text-xs font-semibold text-stone-500">
-                <span>Ativos na Cozinha</span>
-                <lucide-icon [img]="icons.ShoppingBag" class="h-4 w-4 text-amber-600"></lucide-icon>
-              </div>
-              <p class="mt-2 font-mono text-2xl font-extrabold text-amber-700">
+            <div class="rounded-xl border border-line bg-porcelain p-5">
+              <p class="text-xs font-medium text-espresso-muted">Na fila da cozinha</p>
+              <p class="tabular-nums mt-2 font-display text-2xl font-extrabold text-lira-red">
                 {{ stats.activeOrders }}
               </p>
-              <span class="mt-1 block text-[11px] text-stone-400">Recebidos, preparo ou prontos</span>
+              <p class="mt-1 text-xs text-espresso-soft">Recebidos, na chapa ou prontos</p>
             </div>
 
-            <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-              <div class="flex items-center justify-between text-xs font-semibold text-stone-500">
-                <span>Total de Pedidos</span>
-                <lucide-icon [img]="icons.Receipt" class="h-4 w-4 text-blue-600"></lucide-icon>
-              </div>
-              <p class="mt-2 font-mono text-2xl font-extrabold text-stone-900">
+            <div class="rounded-xl border border-line bg-porcelain p-5">
+              <p class="text-xs font-medium text-espresso-muted">Pedidos registrados</p>
+              <p class="tabular-nums mt-2 font-display text-2xl font-extrabold text-espresso">
                 {{ stats.totalOrders }}
               </p>
-              <span class="mt-1 block text-[11px] text-stone-400">{{ stats.completedOrders }} concluídos</span>
+              <p class="tabular-nums mt-1 text-xs text-espresso-soft">
+                {{ stats.completedOrders }} {{ stats.completedOrders === 1 ? 'entregue' : 'entregues' }}
+              </p>
             </div>
           </div>
 
-          <!-- 2 Gráficos Chart.js -->
           <div class="mb-8 grid gap-6 lg:grid-cols-3">
-            <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs lg:col-span-2">
-              <h2 class="mb-4 text-sm font-bold text-stone-900">Top 5 Produtos Mais Vendidos (Unidades)</h2>
+            <div class="rounded-2xl border border-line bg-porcelain p-6 lg:col-span-2">
+              <h2 class="mb-4 font-display text-base font-bold text-espresso">
+                Itens mais pedidos (unidades)
+              </h2>
               <div class="h-64">
                 <canvas
                   baseChart
@@ -160,8 +133,10 @@ const categorySchema = z.object({
               </div>
             </div>
 
-            <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
-              <h2 class="mb-4 text-sm font-bold text-stone-900">Pedidos por Status</h2>
+            <div class="rounded-2xl border border-line bg-porcelain p-6">
+              <h2 class="mb-4 font-display text-base font-bold text-espresso">
+                Situação dos pedidos
+              </h2>
               <div class="h-64">
                 <canvas
                   baseChart
@@ -173,43 +148,44 @@ const categorySchema = z.object({
             </div>
           </div>
 
-          <!-- Tabela Histórico Recente -->
-          <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <div class="border-b border-stone-100 px-6 py-4">
-              <h2 class="text-sm font-bold text-stone-900">Histórico Geral de Pedidos</h2>
+          <div class="overflow-hidden rounded-2xl border border-line bg-porcelain">
+            <div class="border-b border-line px-6 py-4">
+              <h2 class="font-display text-base font-bold text-espresso">Pedidos recentes</h2>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm">
-                <thead class="bg-stone-50 text-xs uppercase text-stone-500">
+                <thead class="border-b border-line bg-counter text-xs font-semibold text-espresso-muted">
                   <tr>
                     <th class="px-6 py-3">Senha</th>
                     <th class="px-6 py-3">Cliente</th>
                     <th class="px-6 py-3">Itens</th>
-                    <th class="px-6 py-3">Status</th>
-                    <th class="px-6 py-3 text-right">Total</th>
+                    <th class="px-6 py-3">Situação</th>
+                    <th class="px-6 py-3 text-right">Valor</th>
                     <th class="px-6 py-3 text-right">Horário</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                   @for (order of allOrdersQuery.data() ?? []; track order.id) {
-                    <tr class="hover:bg-stone-50/70">
-                      <td class="px-6 py-3.5 font-mono font-bold text-stone-900">{{ order.code }}</td>
-                      <td class="px-6 py-3.5">
-                        <span class="font-semibold text-stone-800">{{ order.customerName }}</span>
-                        <span class="block text-xs text-stone-400">{{ order.tableOrCounter || 'Balcão' }}</span>
+                    <tr class="hover:bg-counter/60">
+                      <td class="tabular-nums px-6 py-3.5 font-display font-bold text-espresso">
+                        {{ order.code }}
                       </td>
-                      <td class="px-6 py-3.5 text-xs text-stone-600">
+                      <td class="px-6 py-3.5">
+                        <span class="font-semibold text-espresso">{{ order.customerName }}</span>
+                        <span class="block text-xs text-espresso-muted">{{ order.tableOrCounter || 'Balcão' }}</span>
+                      </td>
+                      <td class="tabular-nums px-6 py-3.5 text-xs text-espresso-muted">
                         {{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'itens' }}
                       </td>
                       <td class="px-6 py-3.5">
-                        <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-700">
+                        <span class="rounded-md bg-counter px-2.5 py-1 text-xs font-semibold text-espresso">
                           {{ statusLabels[order.status] }}
                         </span>
                       </td>
-                      <td class="px-6 py-3.5 text-right font-mono font-bold text-brand-700">
+                      <td class="tabular-nums px-6 py-3.5 text-right font-bold text-espresso">
                         {{ order.totalAmount | currency:'BRL':'symbol':'1.2-2' }}
                       </td>
-                      <td class="px-6 py-3.5 text-right font-mono text-xs text-stone-400">
+                      <td class="tabular-nums px-6 py-3.5 text-right text-xs text-espresso-muted">
                         {{ order.createdAt | date:'dd/MM HH:mm' }}
                       </td>
                     </tr>
@@ -219,62 +195,65 @@ const categorySchema = z.object({
             </div>
           </div>
         } @else {
-          <div class="h-64 animate-pulse rounded-2xl border border-stone-200 bg-white"></div>
+          <div class="h-64 animate-pulse rounded-2xl border border-line bg-porcelain"></div>
         }
       }
 
-      <!-- ========================================================= -->
-      <!-- ABA 2: CRUD DE PRODUTOS E CATEGORIAS (ZOD + TANSTACK)     -->
-      <!-- ========================================================= -->
+      <!-- ABA 2: GESTÃO DO CARDÁPIO -->
       @if (activeTab() === 'catalog') {
         <div class="grid gap-6 lg:grid-cols-3">
-          <!-- Coluna Esquerda: Formulários de Produto e Categoria -->
           <div class="space-y-6">
-            <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
+            <div class="rounded-2xl border border-line bg-porcelain p-6">
               <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-base font-bold text-stone-900">
-                  {{ editingProductId() ? 'Editar Produto' : 'Novo Produto' }}
+                <h2 class="font-display text-base font-bold text-espresso">
+                  {{ editingProductId() ? 'Editar produto' : 'Cadastrar produto' }}
                 </h2>
                 @if (editingProductId()) {
                   <button
                     type="button"
                     (click)="cancelEdit()"
-                    class="text-xs font-semibold text-stone-500 hover:text-stone-800"
+                    class="text-xs font-semibold text-espresso-muted hover:text-espresso"
                   >
-                    Cancelar edição
+                    Cancelar
                   </button>
                 }
               </div>
 
               <form [formGroup]="productForm" (ngSubmit)="submitProduct()" class="space-y-3.5">
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-stone-700">Nome *</label>
+                  <label for="admin-prod-name" class="mb-1 block text-xs font-medium text-espresso-muted">Nome do item</label>
                   <input
+                    id="admin-prod-name"
+                    name="productName"
                     type="text"
                     formControlName="name"
-                    placeholder="Ex: Pastel de Queijo"
-                    class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand-600"
+                    placeholder="Ex: Pastel de queijo"
+                    class="w-full rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                   />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="mb-1 block text-xs font-semibold text-stone-700">Preço (R$) *</label>
+                    <label for="admin-prod-price" class="mb-1 block text-xs font-medium text-espresso-muted">Preço (R$)</label>
                     <input
+                      id="admin-prod-price"
+                      name="productPrice"
                       type="number"
                       step="0.01"
                       formControlName="price"
                       placeholder="12.90"
-                      class="w-full rounded-xl border border-stone-300 px-3 py-2 font-mono text-sm outline-none focus:border-brand-600"
+                      class="tabular-nums w-full rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                     />
                   </div>
                   <div>
-                    <label class="mb-1 block text-xs font-semibold text-stone-700">Categoria *</label>
+                    <label for="admin-prod-category" class="mb-1 block text-xs font-medium text-espresso-muted">Categoria</label>
                     <select
+                      id="admin-prod-category"
+                      name="productCategory"
                       formControlName="categoryId"
-                      class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600"
+                      class="w-full rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                     >
-                      <option [ngValue]="0">Selecione...</option>
+                      <option [ngValue]="0">Selecione</option>
                       @for (cat of categoriesQuery.data() ?? []; track cat.id) {
                         <option [ngValue]="cat.id">{{ cat.name }}</option>
                       }
@@ -283,112 +262,117 @@ const categorySchema = z.object({
                 </div>
 
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-stone-700">Descrição</label>
+                  <label for="admin-prod-desc" class="mb-1 block text-xs font-medium text-espresso-muted">Descrição</label>
                   <textarea
+                    id="admin-prod-desc"
+                    name="productDescription"
                     rows="2"
                     formControlName="description"
-                    placeholder="Ingredientes e detalhes do preparo..."
-                    class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand-600"
+                    placeholder="Ingredientes e modo de preparo"
+                    class="w-full rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                   ></textarea>
                 </div>
 
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-stone-700">URL da Foto</label>
+                  <label for="admin-prod-img" class="mb-1 block text-xs font-medium text-espresso-muted">Link da foto</label>
                   <input
+                    id="admin-prod-img"
+                    name="productImageUrl"
                     type="url"
                     formControlName="imageUrl"
-                    placeholder="https://images.unsplash.com/..."
-                    class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs outline-none focus:border-brand-600"
+                    placeholder="https://..."
+                    class="w-full rounded-lg border border-line bg-porcelain px-3 py-2 text-xs text-espresso focus:border-espresso"
                   />
                 </div>
 
-                <label class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <input type="checkbox" formControlName="available" class="h-4 w-4 rounded accent-brand-600" />
-                  Disponível no cardápio público
+                <label for="admin-prod-available" class="flex items-center gap-2 text-xs font-medium text-espresso">
+                  <input id="admin-prod-available" name="productAvailable" type="checkbox" formControlName="available" class="h-4 w-4 rounded accent-lira-red" />
+                  Mostrar no cardápio agora
                 </label>
 
                 <button
                   type="submit"
                   [disabled]="saveProductMutation.isPending()"
-                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:opacity-60"
+                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-lira-red py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lira-red-dark disabled:opacity-60"
                 >
                   <lucide-icon [img]="icons.Plus" class="h-4 w-4"></lucide-icon>
-                  {{ editingProductId() ? 'Salvar Alterações' : 'Cadastrar Produto' }}
+                  {{ editingProductId() ? 'Salvar alterações' : 'Salvar produto' }}
                 </button>
               </form>
             </div>
 
-            <!-- Cadastro Rápido de Categoria -->
-            <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
-              <div class="mb-3 flex items-center gap-2">
-                <lucide-icon [img]="icons.FolderPlus" class="h-4 w-4 text-brand-600"></lucide-icon>
-                <h2 class="text-sm font-bold text-stone-900">Nova Categoria</h2>
-              </div>
+            <div class="rounded-2xl border border-line bg-porcelain p-6">
+              <h2 class="mb-3 font-display text-base font-bold text-espresso">Nova categoria</h2>
 
               <form [formGroup]="categoryForm" (ngSubmit)="submitCategory()" class="space-y-3">
                 <div class="grid grid-cols-3 gap-2">
                   <input
+                    id="admin-cat-name"
+                    name="categoryName"
                     type="text"
+                    aria-label="Nome da nova categoria"
                     formControlName="name"
                     placeholder="Ex: Combos"
-                    class="col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand-600"
+                    class="col-span-2 rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                   />
                   <input
+                    id="admin-cat-order"
+                    name="categoryOrder"
                     type="number"
+                    aria-label="Ordem de exibição da categoria"
                     formControlName="displayOrder"
                     placeholder="Ordem"
-                    class="rounded-xl border border-stone-300 px-3 py-2 font-mono text-sm outline-none focus:border-brand-600"
+                    class="tabular-nums rounded-lg border border-line bg-porcelain px-3 py-2 text-sm text-espresso focus:border-espresso"
                   />
                 </div>
                 <button
                   type="submit"
                   [disabled]="createCategoryMutation.isPending()"
-                  class="w-full rounded-xl bg-stone-900 py-2 text-xs font-bold text-white transition hover:bg-stone-800"
+                  class="w-full rounded-xl bg-espresso py-2.5 text-xs font-semibold text-white transition-colors hover:bg-espresso/90"
                 >
-                  Criar Categoria
+                  Criar categoria
                 </button>
               </form>
             </div>
           </div>
 
-          <!-- Coluna Direita: Lista Completa de Produtos -->
-          <div class="rounded-2xl border border-stone-200 bg-white shadow-xs lg:col-span-2">
-            <div class="border-b border-stone-100 px-6 py-4">
-              <h2 class="text-sm font-bold text-stone-900">
-                Produtos Cadastrados ({{ (productsQuery.data() ?? []).length }})
+          <div class="rounded-2xl border border-line bg-porcelain lg:col-span-2">
+            <div class="border-b border-line px-6 py-4">
+              <h2 class="font-display text-base font-bold text-espresso">
+                Itens cadastrados ({{ (productsQuery.data() ?? []).length }})
               </h2>
             </div>
 
-            <div class="divide-y divide-stone-100">
+            <div class="divide-y divide-line">
               @for (product of productsQuery.data() ?? []; track product.id) {
-                <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 hover:bg-stone-50/70">
+                <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
                   <div class="flex items-center gap-3.5">
                     @if (product.imageUrl) {
                       <img
                         [src]="product.imageUrl"
                         [alt]="product.name"
-                        class="h-12 w-12 rounded-xl object-cover"
+                        class="h-12 w-12 rounded-lg object-cover"
                       />
                     } @else {
-                      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-stone-400">
+                      <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-counter text-espresso-soft">
                         <lucide-icon [img]="icons.Package" class="h-5 w-5"></lucide-icon>
                       </div>
                     }
                     <div>
                       <div class="flex items-center gap-2">
-                        <h3 class="text-sm font-bold text-stone-900">{{ product.name }}</h3>
+                        <h3 class="text-sm font-bold text-espresso">{{ product.name }}</h3>
                         <span
-                          class="rounded-full px-2 py-0.5 text-[11px] font-bold"
+                          class="rounded-md px-2 py-0.5 text-xs font-semibold"
                           [class]="product.available
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-stone-200 text-stone-600'"
+                            ? 'bg-lira-mint-soft text-lira-mint'
+                            : 'bg-counter text-espresso-muted'"
                         >
                           {{ product.available ? 'Ativo' : 'Pausado' }}
                         </span>
                       </div>
-                      <p class="text-xs text-stone-500">
-                        {{ product.categoryName }} •
-                        <span class="font-mono font-bold text-brand-700">
+                      <p class="text-xs text-espresso-muted">
+                        {{ product.categoryName }}
+                        <span class="tabular-nums ml-2 font-bold text-espresso">
                           {{ product.price | currency:'BRL':'symbol':'1.2-2' }}
                         </span>
                       </p>
@@ -399,8 +383,7 @@ const categorySchema = z.object({
                     <button
                       type="button"
                       (click)="toggleAvailabilityMutation.mutate(product.id)"
-                      [title]="product.available ? 'Pausar no cardápio' : 'Ativar no cardápio'"
-                      class="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                      class="inline-flex items-center gap-1 rounded-lg border border-line bg-porcelain px-2.5 py-1.5 text-xs font-semibold text-espresso hover:bg-counter"
                     >
                       <lucide-icon
                         [img]="product.available ? icons.PauseCircle : icons.PlayCircle"
@@ -412,8 +395,9 @@ const categorySchema = z.object({
                     <button
                       type="button"
                       (click)="startEdit(product)"
+                      aria-label="Editar produto"
                       title="Editar produto"
-                      class="rounded-xl border border-stone-200 p-2 text-stone-600 hover:border-brand-400 hover:text-brand-700"
+                      class="rounded-lg border border-line p-2 text-espresso-muted hover:border-espresso/40 hover:text-espresso"
                     >
                       <lucide-icon [img]="icons.Edit3" class="h-3.5 w-3.5"></lucide-icon>
                     </button>
@@ -421,8 +405,9 @@ const categorySchema = z.object({
                     <button
                       type="button"
                       (click)="deleteProductMutation.mutate(product.id)"
+                      aria-label="Excluir produto"
                       title="Excluir produto"
-                      class="rounded-xl border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                      class="rounded-lg border border-line p-2 text-espresso-muted hover:border-lira-red hover:text-lira-red"
                     >
                       <lucide-icon [img]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>
                     </button>
@@ -445,15 +430,8 @@ export class AdminPageComponent {
   readonly statusLabels = ORDER_STATUS_LABELS;
 
   readonly icons = {
-    LayoutDashboard,
-    BarChart3,
     Package,
-    DollarSign,
-    TrendingUp,
-    ShoppingBag,
-    Receipt,
     Plus,
-    FolderPlus,
     PauseCircle,
     PlayCircle,
     Edit3,
@@ -495,27 +473,25 @@ export class AdminPageComponent {
     queryFn: () => lanchoneteApi.getProducts(false),
   }));
 
-  // Dados reativos do Gráfico de Barras (Top 5 Produtos)
   readonly topProductsChartData = computed<ChartData<'bar'>>(() => {
     const items = this.dashboardQuery.data()?.topProducts ?? [];
     return {
       labels: items.map((p) => p.productName),
       datasets: [
         {
-          label: 'Unidades vendidas',
+          label: 'Unidades',
           data: items.map((p) => p.unitsSold),
-          backgroundColor: '#ea580c',
-          borderRadius: 8,
+          backgroundColor: '#C82829',
+          borderRadius: 6,
         },
       ],
     };
   });
 
-  // Dados reativos do Gráfico Doughnut (Pedidos por Status)
   readonly statusChartData = computed<ChartData<'doughnut'>>(() => {
     const map = this.dashboardQuery.data()?.ordersByStatus;
     return {
-      labels: ['Recebidos', 'Em Preparo', 'Prontos', 'Concluídos', 'Cancelados'],
+      labels: ['Recebidos', 'Na chapa', 'Prontos', 'Entregues', 'Cancelados'],
       datasets: [
         {
           data: [
@@ -525,7 +501,7 @@ export class AdminPageComponent {
             map?.COMPLETED ?? 0,
             map?.CANCELED ?? 0,
           ],
-          backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#1c1917', '#ef4444'],
+          backgroundColor: ['#D99B00', '#C82829', '#1E6B4B', '#241715', '#B8ADA6'],
           borderWidth: 0,
         },
       ],
@@ -554,8 +530,8 @@ export class AdminPageComponent {
       this.invalidateCatalog();
       toast.success(
         this.editingProductId()
-          ? `Produto "${saved.name}" atualizado!`
-          : `Produto "${saved.name}" cadastrado no cardápio!`
+          ? `Alterações salvas em ${saved.name}.`
+          : `${saved.name} salvo no cardápio.`
       );
       this.cancelEdit();
     },
@@ -566,11 +542,7 @@ export class AdminPageComponent {
     mutationFn: (id: number) => lanchoneteApi.toggleProductAvailability(id),
     onSuccess: (updated) => {
       this.invalidateCatalog();
-      toast.info(
-        updated.available
-          ? `"${updated.name}" reativado no cardápio.`
-          : `"${updated.name}" pausado no cardápio.`
-      );
+      toast.info(updated.available ? `${updated.name} ativado.` : `${updated.name} pausado.`);
     },
     onError: (err) => toast.error(extractApiErrorMessage(err)),
   }));
@@ -579,7 +551,7 @@ export class AdminPageComponent {
     mutationFn: (id: number) => lanchoneteApi.deleteProduct(id),
     onSuccess: () => {
       this.invalidateCatalog();
-      toast.success('Produto removido com sucesso.');
+      toast.success('Produto removido.');
     },
     onError: (err) => toast.error(extractApiErrorMessage(err)),
   }));
@@ -590,7 +562,7 @@ export class AdminPageComponent {
     onSuccess: (created) => {
       this.queryClient.invalidateQueries({ queryKey: QUERY_KEYS.categories });
       this.categoryForm.reset({ name: '', description: '', displayOrder: 5 });
-      toast.success(`Categoria "${created.name}" criada!`);
+      toast.success(`Categoria ${created.name} criada.`);
     },
     onError: (err) => toast.error(extractApiErrorMessage(err)),
   }));
