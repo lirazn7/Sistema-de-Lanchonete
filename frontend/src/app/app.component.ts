@@ -6,15 +6,25 @@ import {
   LogIn,
   LogOut,
   LucideAngularModule,
+  ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-angular';
 import { NgxSonnerToaster, toast } from 'ngx-sonner';
 import { AuthStore } from './core/auth/auth.store';
+import { CartDrawerComponent } from './features/menu/cart-drawer.component';
+import { CartStore } from './state/cart.store';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, NgxSonnerToaster],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    LucideAngularModule,
+    NgxSonnerToaster,
+    CartDrawerComponent,
+  ],
   template: `
     <div class="min-h-screen flex flex-col bg-stone-50">
       <header class="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur-md">
@@ -63,6 +73,22 @@ import { AuthStore } from './core/auth/auth.store';
               </a>
             }
 
+            <!-- Botão do Carrinho com contador reativo (Zustand + Signals) -->
+            <button
+              type="button"
+              (click)="cartStore.toggleDrawer()"
+              aria-label="Abrir carrinho"
+              class="relative inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-800 shadow-xs transition hover:border-brand-400 hover:bg-brand-50"
+            >
+              <lucide-icon [img]="icons.ShoppingBag" class="h-4 w-4 text-brand-600"></lucide-icon>
+              <span class="hidden sm:inline">Carrinho</span>
+              @if (cartStore.itemCount() > 0) {
+                <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 font-mono text-[11px] font-bold text-white">
+                  {{ cartStore.itemCount() }}
+                </span>
+              }
+            </button>
+
             <div class="mx-1 h-5 w-px bg-stone-200"></div>
 
             @if (authStore.isAuthenticated()) {
@@ -100,14 +126,16 @@ import { AuthStore } from './core/auth/auth.store';
         Lanchonete Lira • Java 21 + Spring Boot 3 & Angular 19 • Portfólio Igor Nathan Lira
       </footer>
 
+      <app-cart-drawer />
       <ngx-sonner-toaster richColors position="top-right" />
     </div>
   `,
 })
 export class AppComponent {
   readonly authStore = inject(AuthStore);
+  readonly cartStore = inject(CartStore);
   private readonly router = inject(Router);
-  readonly icons = { UtensilsCrossed, ChefHat, LayoutDashboard, LogIn, LogOut };
+  readonly icons = { UtensilsCrossed, ChefHat, LayoutDashboard, LogIn, LogOut, ShoppingBag };
 
   async handleLogout(): Promise<void> {
     this.authStore.logout();
