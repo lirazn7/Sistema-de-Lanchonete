@@ -136,7 +136,7 @@ export class LoginPageComponent {
       const response = await lanchoneteApi.login(parsed.data);
       this.authStore.setSession(response);
       toast.success(`Bem-vindo, ${response.user.name}!`);
-      await this.router.navigate([response.user.role === 'ADMIN' ? '/admin' : '/kitchen']);
+      await this.router.navigate([response.user.role === 'ADMIN' ? '/hub' : '/kitchen']);
     } catch (err) {
       toast.error(extractApiErrorMessage(err, 'Falha ao autenticar.'));
     } finally {

@@ -13,6 +13,12 @@ export const routes: Routes = [
       import('./features/auth/login-page.component').then((m) => m.LoginPageComponent),
   },
   {
+    path: 'hub',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-hub-page.component').then((m) => m.AdminHubPageComponent),
+  },
+  {
     path: 'kitchen',
     canActivate: [kitchenGuard],
     loadComponent: () =>

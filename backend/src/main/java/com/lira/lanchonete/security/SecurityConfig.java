@@ -59,7 +59,7 @@ public class SecurityConfig {
                         // Documentação Swagger, Console H2 (dev) e Frontend Angular servido na 8080
                         .requestMatchers(
                                 "/", "/index.html", "/favicon.ico", "/*.js", "/*.css", "/*.ico", "/assets/**",
-                                "/login", "/kitchen", "/admin", "/error",
+                                "/login", "/hub", "/kitchen", "/admin", "/error",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**"
                         ).permitAll()
 
