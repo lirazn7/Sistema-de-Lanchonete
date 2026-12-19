@@ -46,10 +46,10 @@ const categorySchema = z.object({
   standalone: true,
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, LucideAngularModule, BaseChartDirective],
   template: `
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <header class="mb-6 flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 class="font-display text-3xl font-extrabold tracking-tight text-espresso">
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-espresso sm:text-3xl">
             Gestão da lanchonete
           </h1>
           <p class="mt-1 text-sm text-espresso-muted">
@@ -57,13 +57,13 @@ const categorySchema = z.object({
           </p>
         </div>
 
-        <div class="flex gap-1 rounded-xl border border-line bg-porcelain p-1">
+        <div class="grid w-full shrink-0 grid-cols-2 gap-1 rounded-xl border border-line bg-porcelain p-1 sm:inline-flex sm:w-auto">
           <button
             type="button"
             (click)="activeTab.set('dashboard')"
             [class]="activeTab() === 'dashboard'
-              ? 'rounded-lg bg-espresso px-4 py-2 text-xs font-semibold text-white'
-              : 'rounded-lg px-4 py-2 text-xs font-medium text-espresso-muted hover:text-espresso'"
+              ? 'whitespace-nowrap rounded-lg bg-espresso px-4 py-2.5 text-xs font-semibold text-white sm:py-2'
+              : 'whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-medium text-espresso-muted hover:text-espresso sm:py-2'"
           >
             Resumo e vendas
           </button>
@@ -71,8 +71,8 @@ const categorySchema = z.object({
             type="button"
             (click)="activeTab.set('catalog')"
             [class]="activeTab() === 'catalog'
-              ? 'rounded-lg bg-espresso px-4 py-2 text-xs font-semibold text-white'
-              : 'rounded-lg px-4 py-2 text-xs font-medium text-espresso-muted hover:text-espresso'"
+              ? 'whitespace-nowrap rounded-lg bg-espresso px-4 py-2.5 text-xs font-semibold text-white sm:py-2'
+              : 'whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-medium text-espresso-muted hover:text-espresso sm:py-2'"
           >
             Cardápio e categorias
           </button>
@@ -119,11 +119,11 @@ const categorySchema = z.object({
           </div>
 
           <div class="mb-8 grid gap-6 lg:grid-cols-3">
-            <div class="rounded-2xl border border-line bg-porcelain p-6 lg:col-span-2">
+            <div class="min-w-0 rounded-2xl border border-line bg-porcelain p-5 sm:p-6 lg:col-span-2">
               <h2 class="mb-4 font-display text-base font-bold text-espresso">
                 Itens mais pedidos (unidades)
               </h2>
-              <div class="h-64">
+              <div class="relative h-56 w-full sm:h-64">
                 <canvas
                   baseChart
                   [data]="topProductsChartData()"
@@ -133,11 +133,11 @@ const categorySchema = z.object({
               </div>
             </div>
 
-            <div class="rounded-2xl border border-line bg-porcelain p-6">
+            <div class="min-w-0 rounded-2xl border border-line bg-porcelain p-5 sm:p-6">
               <h2 class="mb-4 font-display text-base font-bold text-espresso">
                 Situação dos pedidos
               </h2>
-              <div class="h-64">
+              <div class="relative h-56 w-full sm:h-64">
                 <canvas
                   baseChart
                   [data]="statusChartData()"
@@ -149,10 +149,40 @@ const categorySchema = z.object({
           </div>
 
           <div class="overflow-hidden rounded-2xl border border-line bg-porcelain">
-            <div class="border-b border-line px-6 py-4">
+            <div class="border-b border-line px-5 py-4 sm:px-6">
               <h2 class="font-display text-base font-bold text-espresso">Pedidos recentes</h2>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Cartões empilhados no Celular (< md) -->
+            <div class="divide-y divide-line md:hidden">
+              @for (order of allOrdersQuery.data() ?? []; track order.id) {
+                <div class="space-y-2 px-5 py-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="tabular-nums font-display text-base font-bold text-espresso">
+                      {{ order.code }}
+                    </span>
+                    <span class="rounded-md bg-counter px-2.5 py-0.5 text-xs font-semibold text-espresso">
+                      {{ statusLabels[order.status] }}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs text-espresso-muted">
+                    <span>{{ order.customerName }} ({{ order.tableOrCounter || 'Balcão' }})</span>
+                    <span class="tabular-nums">{{ order.createdAt | date:'dd/MM HH:mm' }}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1 text-sm">
+                    <span class="tabular-nums text-xs text-espresso-muted">
+                      {{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'itens' }}
+                    </span>
+                    <span class="tabular-nums font-bold text-espresso">
+                      {{ order.totalAmount | currency:'BRL':'symbol':'1.2-2' }}
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Tabela completa em Tablet / Desktop (md+) -->
+            <div class="hidden overflow-x-auto md:block">
               <table class="w-full text-left text-sm">
                 <thead class="border-b border-line bg-counter text-xs font-semibold text-espresso-muted">
                   <tr>
@@ -232,7 +262,7 @@ const categorySchema = z.object({
                   />
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label for="admin-prod-price" class="mb-1 block text-xs font-medium text-espresso-muted">Preço (R$)</label>
                     <input
@@ -345,22 +375,22 @@ const categorySchema = z.object({
 
             <div class="divide-y divide-line">
               @for (product of productsQuery.data() ?? []; track product.id) {
-                <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-                  <div class="flex items-center gap-3.5">
+                <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  <div class="flex min-w-0 items-center gap-3.5">
                     @if (product.imageUrl) {
                       <img
                         [src]="product.imageUrl"
                         [alt]="product.name"
-                        class="h-12 w-12 rounded-lg object-cover"
+                        class="h-12 w-12 shrink-0 rounded-lg object-cover"
                       />
                     } @else {
-                      <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-counter text-espresso-soft">
+                      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-counter text-espresso-soft">
                         <lucide-icon [img]="icons.Package" class="h-5 w-5"></lucide-icon>
                       </div>
                     }
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <h3 class="text-sm font-bold text-espresso">{{ product.name }}</h3>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="truncate text-sm font-bold text-espresso">{{ product.name }}</h3>
                         <span
                           class="rounded-md px-2 py-0.5 text-xs font-semibold"
                           [class]="product.available
@@ -379,11 +409,11 @@ const categorySchema = z.object({
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center justify-end gap-1.5 sm:shrink-0">
                     <button
                       type="button"
                       (click)="toggleAvailabilityMutation.mutate(product.id)"
-                      class="inline-flex items-center gap-1 rounded-lg border border-line bg-porcelain px-2.5 py-1.5 text-xs font-semibold text-espresso hover:bg-counter"
+                      class="inline-flex h-9 items-center gap-1 rounded-lg border border-line bg-porcelain px-3 text-xs font-semibold text-espresso hover:bg-counter sm:h-8 sm:px-2.5"
                     >
                       <lucide-icon
                         [img]="product.available ? icons.PauseCircle : icons.PlayCircle"
@@ -397,7 +427,7 @@ const categorySchema = z.object({
                       (click)="startEdit(product)"
                       aria-label="Editar produto"
                       title="Editar produto"
-                      class="rounded-lg border border-line p-2 text-espresso-muted hover:border-espresso/40 hover:text-espresso"
+                      class="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-espresso-muted hover:border-espresso/40 hover:text-espresso sm:h-8 sm:w-8"
                     >
                       <lucide-icon [img]="icons.Edit3" class="h-3.5 w-3.5"></lucide-icon>
                     </button>
@@ -407,7 +437,7 @@ const categorySchema = z.object({
                       (click)="deleteProductMutation.mutate(product.id)"
                       aria-label="Excluir produto"
                       title="Excluir produto"
-                      class="rounded-lg border border-line p-2 text-espresso-muted hover:border-lira-red hover:text-lira-red"
+                      class="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-espresso-muted hover:border-lira-red hover:text-lira-red sm:h-8 sm:w-8"
                     >
                       <lucide-icon [img]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>
                     </button>

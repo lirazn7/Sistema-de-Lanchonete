@@ -59,7 +59,7 @@ const checkoutSchema = z.object({
           role="dialog"
           aria-modal="true"
           aria-label="Sua sacola de pedido"
-          class="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-porcelain shadow-2xl"
+          class="relative z-10 flex h-[100dvh] w-full max-w-md flex-col border-l border-line bg-porcelain shadow-2xl"
         >
           <header class="flex items-center justify-between border-b border-line px-6 py-4">
             <div>
@@ -114,12 +114,12 @@ const checkoutSchema = z.object({
                         </p>
                       </div>
 
-                      <div class="flex items-center gap-1">
+                      <div class="flex shrink-0 items-center gap-1">
                         <button
                           type="button"
                           (click)="cart.decrementItem(entry.product.id)"
                           aria-label="Diminuir quantidade"
-                          class="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40"
+                          class="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40 sm:h-7 sm:w-7"
                         >
                           <lucide-icon [img]="icons.Minus" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
@@ -130,7 +130,7 @@ const checkoutSchema = z.object({
                           type="button"
                           (click)="cart.incrementItem(entry.product.id)"
                           aria-label="Aumentar quantidade"
-                          class="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40"
+                          class="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-counter text-espresso hover:border-espresso/40 sm:h-7 sm:w-7"
                         >
                           <lucide-icon [img]="icons.Plus" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
@@ -138,7 +138,7 @@ const checkoutSchema = z.object({
                           type="button"
                           (click)="cart.removeItem(entry.product.id)"
                           aria-label="Remover item"
-                          class="ml-1 flex h-7 w-7 items-center justify-center rounded-md text-espresso-soft hover:bg-lira-red-soft hover:text-lira-red"
+                          class="ml-1 flex h-9 w-9 items-center justify-center rounded-md text-espresso-soft hover:bg-lira-red-soft hover:text-lira-red sm:h-7 sm:w-7"
                         >
                           <lucide-icon [img]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>
                         </button>
@@ -212,7 +212,7 @@ const checkoutSchema = z.object({
               </form>
             </div>
 
-            <footer class="border-t border-line bg-counter px-6 py-4">
+            <footer class="border-t border-line bg-counter px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
               <div class="mb-3 flex items-baseline justify-between">
                 <span class="text-sm text-espresso-muted">Total do pedido</span>
                 <span class="tabular-nums font-display text-2xl font-extrabold text-espresso">

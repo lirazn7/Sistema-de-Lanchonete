@@ -67,7 +67,7 @@ const STATUS_STEPS: { status: OrderStatus; label: string }[] = [
               Este pedido foi cancelado pela cozinha. Você pode montar um novo pedido abaixo.
             </p>
           } @else {
-            <ol class="grid grid-cols-4 gap-3">
+            <ol class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               @for (step of steps; track step.status; let idx = $index) {
                 <li class="flex flex-col gap-2">
                   <div

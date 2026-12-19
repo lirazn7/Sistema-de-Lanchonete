@@ -8,9 +8,9 @@ import { AuthStore } from '../../core/auth/auth.store';
   standalone: true,
   imports: [RouterLink, LucideAngularModule],
   template: `
-    <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <div class="mb-8 max-w-xl">
-        <h1 class="font-display text-3xl font-extrabold tracking-tight text-espresso sm:text-4xl">
+    <section class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
+      <div class="mb-6 max-w-xl sm:mb-8">
+        <h1 class="font-display text-2xl font-extrabold tracking-tight text-espresso sm:text-4xl">
           Escolha onde trabalhar agora
         </h1>
         <p class="mt-2 text-sm leading-relaxed text-espresso-muted">

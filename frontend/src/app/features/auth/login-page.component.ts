@@ -18,8 +18,8 @@ const loginSchema = z.object({
   standalone: true,
   imports: [ReactiveFormsModule, LucideAngularModule],
   template: `
-    <section class="mx-auto max-w-md px-4 py-14">
-      <div class="rounded-2xl border border-line bg-porcelain p-8">
+    <section class="mx-auto max-w-md px-4 py-8 sm:py-14">
+      <div class="rounded-2xl border border-line bg-porcelain p-6 sm:p-8">
         <div class="mb-6">
           <h1 class="font-display text-2xl font-extrabold tracking-tight text-espresso">
             Entrar na área da equipe
