@@ -5,11 +5,15 @@ import com.lira.lanchonete.domain.Order;
 import com.lira.lanchonete.domain.OrderStatus;
 import com.lira.lanchonete.domain.PaymentMethod;
 import com.lira.lanchonete.domain.Product;
+import com.lira.lanchonete.domain.User;
+import com.lira.lanchonete.domain.UserRole;
 import com.lira.lanchonete.repository.CategoryRepository;
 import com.lira.lanchonete.repository.OrderRepository;
 import com.lira.lanchonete.repository.ProductRepository;
+import com.lira.lanchonete.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,24 +27,50 @@ public class DataSeeder implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(CategoryRepository categoryRepository,
                       ProductRepository productRepository,
-                      OrderRepository orderRepository) {
+                      OrderRepository orderRepository,
+                      UserRepository userRepository,
+                      PasswordEncoder passwordEncoder) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
+        if (userRepository.count() == 0) {
+            seedUsers();
+        }
         if (categoryRepository.count() == 0) {
             seedCatalog();
         }
         if (orderRepository.count() == 0) {
             seedSampleOrders();
         }
+    }
+
+    private void seedUsers() {
+        userRepository.saveAll(List.of(
+                new User(
+                        "Administrador Lira",
+                        "admin@lanchonetelira.com",
+                        passwordEncoder.encode("admin123"),
+                        UserRole.ADMIN
+                ),
+                new User(
+                        "Equipe Cozinha",
+                        "cozinha@lanchonetelira.com",
+                        passwordEncoder.encode("cozinha123"),
+                        UserRole.KITCHEN
+                )
+        ));
     }
 
     private void seedCatalog() {

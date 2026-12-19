@@ -15,6 +15,12 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:lanchonete-lira-chave-secreta-dev-2026-assinatura-hmac256}
+      expiration-hours: 8
+
 ---
 # ==========================================================
 # PERFIL DEV (Padrão local: Banco H2 em arquivo + Console Web)
